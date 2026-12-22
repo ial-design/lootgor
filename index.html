@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LootGor • Биржа голды</title>
+<script src="https://telegram.org"></script>
+<style>
+:root{--bg1:#060d1f;--bg2:#0d1e42;--glass:rgba(255,255,255,.07);--border:rgba(165,205,255,.18);--blue:#3b82f6;--cyan:#38bdf8;--gold:#fbbf24;--text:#f8fafc;--muted:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(circle at 50% -10%,#1d4ed8 0%,var(--bg2) 40%,var(--bg1) 100%);color:var(--text);padding:14px 14px 96px;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.app{position:relative;z-index:2;max-width:480px;margin:0 auto}
+.glass{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--border);border-top:1px solid rgba(255,255,255,.28);border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,.35)}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.hdr-btns{display:flex;gap:8px}
+.icon-btn{width:36px;height:36px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center}
+.badge{position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:10px}
+.tab-sec{display:none;animation:fade .2s ease}.tab-sec.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{padding:16px;margin-bottom:12px}
+.user-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.status-pill{padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.35);color:#6ee7b7}
+.status-pill.away{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.35);color:#fca5a5}
+.bal-val{font-size:32px;font-weight:800;letter-spacing:-.5px}
+.hold-pill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:12px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.35);color:#fde68a;font-size:12px;font-weight:600}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btn{padding:12px;border-radius:14px;border:none;font-weight:700;font-size:14px;cursor:pointer;color:#fff;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn-blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8);box-shadow:0 4px 16px rgba(59,130,246,.4)}
+.btn-glass{background:rgba(255,255,255,.1);border:1px solid var(--border)}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.q-card{padding:14px;cursor:pointer;text-align:left}
+.q-card b{display:block;font-size:14px;margin-top:6px}.q-card span{font-size:11px;color:var(--muted)}
+.ref-box{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.copy-btn{padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(56,189,248,.18);color:#bae6fd;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pills{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
+.pill{padding:7px 14px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pill.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.deal-card{padding:14px;margin-bottom:10px}
+.deal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.price-tag{background:rgba(59,130,246,.22);border:1px solid rgba(59,130,246,.45);color:#93c5fd;padding:4px 10px;border-radius:10px;font-weight:700;font-size:13px}
+.chat-box{height:300px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.msg{max-width:82%;padding:10px 13px;border-radius:16px;font-size:13px;line-height:1.4}
+.msg.bot{background:rgba(255,255,255,.1);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.user{background:linear-gradient(135deg,#3b82f6,#2563eb);align-self:flex-end;border-bottom-right-radius:4px}
+.tpl-row{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
+.tpl{padding:5px 10px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid var(--border);color:#cbd5e1;font-size:11px;white-space:nowrap;cursor:pointer}
+.chat-bar{display:flex;gap:8px;padding:8px}
+.chat-inp{flex:1;background:transparent;border:none;color:#fff;font-size:14px;padding:6px 8px;outline:none}
+.send-btn{width:38px;height:38px;border-radius:12px;border:none;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{padding:12px 8px;text-align:center}.stat b{display:block;font-size:16px;color:#fff}.stat span{font-size:11px;color:var(--muted)}
+.menu-item{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;margin-bottom:8px;cursor:pointer;font-size:14px;font-weight:600}
+.nav{position:fixed;bottom:14px;left:14px;right:14px;max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:8px 6px;border-radius:26px;z-index:20;background:rgba(13,25,52,.82);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.22)}
+.nav-btn{text-align:center;color:var(--muted);font-size:10px;font-weight:600;cursor:pointer;padding:4px 0}
+.nav-btn span{display:block;font-size:18px;margin-bottom:2px}
+.nav-btn.active{color:var(--cyan)}
+.plus-btn{width:48px;height:48px;margin:0 auto;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(56,189,248,.55);cursor:pointer;border:2px solid rgba(255,255,255,.4)}
+.modal-bg{position:fixed;inset:0;background:rgba(2,6,23,.75);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal-bg.open{display:flex}
+.modal{width:100%;max-width:480px;background:#0f1d3d;border-top:1px solid rgba(255,255,255,.25);border-radius:24px 24px 0 0;padding:20px;max-height:85vh;overflow-y:auto}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-weight:800;font-size:16px}
+.inp{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.07);color:#fff;font-size:14px;margin-bottom:10px;outline:none}
+.calc-box{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);border-radius:12px;padding:12px;font-size:12px;line-height:1.6;margin-bottom:12px;color:#dbeafe}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="app">
+  <div class="glass hdr">
+    <div class="brand"><span class="dot"></span>❄️ LootGor • Биржа голды</div>
+    <div class="hdr-btns">
+      <button class="icon-btn" onclick="openModal('m-help')">❓</button>
+      <button class="icon-btn" onclick="openModal('m-notif')">🔔<span class="badge" id="notifCnt">1</span></button>
+    </div>
+  </div>
+
+  <!-- ГЛАВНАЯ -->
+  <div id="sec-home" class="tab-sec active">
+    <div class="glass card">
+      <div class="user-row">
+        <div><div style="font-weight:700;font-size:15px" id="uName">Игрок LootGor</div><div style="font-size:12px;color:var(--muted)" id="uNick">@username</div></div>
+        <div class="status-pill" id="onlinePill">🟢 В сети</div>
+      </div>
+      <div style="font-size:12px;color:var(--muted)">Доступный баланс</div>
+      <div class="bal-val" id="balText">0.00 ₽</div>
+      <div class="hold-pill" id="holdPill">🔒 В холде (24ч): 0.00 ₽</div>
+      <div id="timerText" style="font-size:11px;color:#fde68a;margin-top:5px"></div>
+      <div class="btn-row">
+        <button class="btn btn-blue" onclick="openModal('m-dep')">+ Пополнить</button>
+        <button class="btn btn-glass" onclick="openModal('m-wd')">Вывести</button>
+      </div>
+    </div>
+
+    <div class="quick-grid">
+      <div class="glass q-card" onclick="openModal('m-role')">➕<b>Новая сделка</b><span>Купить или продать</span></div>
+      <div class="glass q-card" onclick="switchTab('deals')">📦<b>Мои сделки</b><span>Активные и архив</span></div>
+    </div>
+
+    <div class="glass card ref-box">
+      <div><b style="font-size:13px">👥 Реферальная программа</b><div style="font-size:11px;color:var(--muted);margin-top:2px">+2% с каждой покупки приглашённых друзей</div></div>
+      <button class="copy-btn" onclick="copyRef()">Копировать</button>
+    </div>
+
+    <div class="glass menu-item" onclick="openModal('m-help')"><span>📘 Справка и контакты</span><span>›</span></div>
+  </div>
+
+  <!-- СДЕЛКИ -->
+  <div id="sec-deals" class="tab-sec">
+    <button class="btn btn-blue" style="width:100%;margin-bottom:12px" onclick="openModal('m-role')">+ Создать сделку</button>
+    <div class="pills">
+      <div class="pill active" onclick="filterDeals('active',this)">Мои сделки</div>
+      <div class="pill" onclick="filterDeals('done',this)">Завершённые</div>
+    </div>
+    <div id="dealsBox"></div>
+  </div>
+
+  <!-- ЧАТЫ -->
+  <div id="sec-chats" class="tab-sec">
+    <div class="pills">
+      <div class="pill active" id="cp-support" onclick="setRoom('support')">🛡 Поддержка</div>
+      <div class="pill" id="cp-rules" onclick="setRoom('rules')">📜 Правила</div>
+      <div class="pill" id="cp-p2p" onclick="setRoom('p2p')">👥 Игроки</div>
