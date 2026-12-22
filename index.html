@@ -1,406 +1,458 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>LootGor • Биржа</title>
-<script src="https://telegram.org"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LootGor • Биржа голды</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg1:#060d1f;--bg2:#0d1e42;--glass:rgba(255,255,255,.07);--border:rgba(165,205,255,.18);--blue:#3b82f6;--cyan:#38bdf8;--text:#f8fafc;--muted:#94a3b8}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-body{min-height:100vh;background:radial-gradient(circle at 50% -10%,#1d4ed8 0%,var(--bg2) 40%,var(--bg1) 100%);color:var(--text);padding:14px 14px 96px;overflow-x:hidden}
-#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
-.app{position:relative;z-index:2;max-width:480px;margin:0 auto}
-.glass{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--border);border-top:1px solid rgba(255,255,255,.28);border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,.35)}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;margin-bottom:14px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
-.hdr-btns{display:flex;gap:8px}
-.icon-btn{width:36px;height:36px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center}
-.badge{position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:10px}
-.tab-sec{display:none;animation:fade .2s ease}.tab-sec.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.card{padding:16px;margin-bottom:12px}
-.user-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.status-pill{padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.35);color:#6ee7b7}
-.status-pill.away{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.35);color:#fca5a5}
-.bal-val{font-size:32px;font-weight:800;letter-spacing:-.5px}
-.hold-pill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:12px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.35);color:#fde68a;font-size:12px;font-weight:600}
-.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.btn{padding:12px;border-radius:14px;border:none;font-weight:700;font-size:14px;cursor:pointer;color:#fff;transition:.15s}
-.btn:active{transform:scale(.97)}
-.btn-blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8);box-shadow:0 4px 16px rgba(59,130,246,.4)}
-.btn-glass{background:rgba(255,255,255,.1);border:1px solid var(--border)}
-.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.q-card{padding:14px;cursor:pointer;text-align:left}
-.q-card b{display:block;font-size:14px;margin-top:6px}.q-card span{font-size:11px;color:var(--muted)}
-.ref-box{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.copy-btn{padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(56,189,248,.18);color:#bae6fd;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
-.pills{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
-.pill{padding:7px 14px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
-.pill.active{background:var(--blue);color:#fff;border-color:var(--blue)}
-.deal-card{padding:14px;margin-bottom:10px}
-.deal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.price-tag{background:rgba(59,130,246,.22);border:1px solid rgba(59,130,246,.45);color:#93c5fd;padding:4px 10px;border-radius:10px;font-weight:700;font-size:13px}
-.chat-box{height:300px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
-.msg{max-width:82%;padding:10px 13px;border-radius:16px;font-size:13px;line-height:1.4}
-.msg.bot{background:rgba(255,255,255,.1);align-self:flex-start;border-bottom-left-radius:4px}
-.msg.user{background:linear-gradient(135deg,#3b82f6,#2563eb);align-self:flex-end;border-bottom-right-radius:4px}
-.tpl-row{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
-.tpl{padding:5px 10px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid var(--border);color:#cbd5e1;font-size:11px;white-space:nowrap;cursor:pointer}
-.chat-bar{display:flex;gap:8px;padding:8px}
-.chat-inp{flex:1;background:transparent;border:none;color:#fff;font-size:14px;padding:6px 8px;outline:none}
-.send-btn{width:38px;height:38px;border-radius:12px;border:none;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
-.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.stat{padding:12px 8px;text-align:center}.stat b{display:block;font-size:16px;color:#fff}.stat span{font-size:11px;color:var(--muted)}
-.menu-item{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;margin-bottom:8px;cursor:pointer;font-size:14px;font-weight:600}
-.nav{position:fixed;bottom:14px;left:14px;right:14px;max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:8px 6px;border-radius:26px;z-index:20;background:rgba(13,25,52,.82);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.22)}
-.nav-btn{text-align:center;color:var(--muted);font-size:10px;font-weight:600;cursor:pointer;padding:4px 0}
-.nav-btn span{display:block;font-size:18px;margin-bottom:2px}
-.nav-btn.active{color:var(--cyan)}
-.plus-btn{width:48px;height:48px;margin:0 auto;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(56,189,248,.55);cursor:pointer;border:2px solid rgba(255,255,255,.4)}
-.modal-bg{position:fixed;inset:0;background:rgba(2,6,23,.75);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:50}
-.modal-bg.open{display:flex}
-.modal{width:100%;max-width:480px;background:#0f1d3d;border-top:1px solid rgba(255,255,255,.25);border-radius:24px 24px 0 0;padding:20px;max-height:85vh;overflow-y:auto}
-.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-weight:800;font-size:16px}
-.inp{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.07);color:#fff;font-size:14px;margin-bottom:10px;outline:none}
-.calc-box{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);border-radius:12px;padding:12px;font-size:12px;line-height:1.6;margin-bottom:12px;color:#dbeafe}
+  :root{--bg:#0b1120;--card:#131c31;--card2:#1a2642;--txt:#f1f5f9;--sub:#94a3b8;--blue:#3b82f6;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--brd:rgba(255,255,255,.08)}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--txt);padding-bottom:84px;overflow-x:hidden}
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+  .wrap{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:14px}
+  .hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .brand{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
+  .hdr-btns{display:flex;gap:8px}
+  .icon-btn{background:var(--card);border:1px solid var(--brd);color:var(--txt);width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;font-size:16px}
+  .badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:99px}
+  .card{background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:14px;margin-bottom:12px}
+  .user-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .ava{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+  .bal-label{font-size:12px;color:var(--sub)}
+  .bal-val{font-size:28px;font-weight:800;margin:2px 0}
+  .hold-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(245,158,11,.12);color:var(--amber);font-size:12px;font-weight:600;padding:4px 10px;border-radius:10px;margin-bottom:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{border:none;border-radius:12px;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+  .btn:active{transform:scale(.98)}
+  .btn-blue{background:var(--blue);color:#fff}
+  .btn-dark{background:var(--card2);color:var(--txt);border:1px solid var(--brd)}
+  .btn-green{background:var(--green);color:#fff}
+  .action-card{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:14px;cursor:pointer}
+  .action-card h4{font-size:14px;margin:8px 0 3px}
+  .action-card p{font-size:12px;color:var(--sub)}
+  .ref-box{background:var(--card2);border:1px dashed rgba(59,130,246,.4);border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+  .ref-link{font-size:12px;color:var(--blue);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(19,28,49,.95);backdrop-filter:blur(10px);border-top:1px solid var(--brd);display:flex;justify-content:space-around;padding:8px 0 12px;z-index:10}
+  .nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--sub);cursor:pointer;width:25%}
+  .nav-item.active{color:var(--blue);font-weight:700}
+  .nav-item span:first-child{font-size:18px}
+  .sec{display:none}.sec.active{display:block}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;z-index:20}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--card);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:18px;border-top:1px solid var(--brd);max-height:88vh;overflow-y:auto}
+  .modal-hdr{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px;margin-bottom:14px}
+  .inp{width:100%;background:var(--bg);border:1px solid var(--brd);color:var(--txt);padding:12px;border-radius:12px;font-size:14px;margin-bottom:10px;outline:none}
+  .calc-box{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--sub);margin-bottom:12px;line-height:1.5}
+  .stat-row{display:flex;justify-content:space-around;text-align:center;padding:6px 0}
+  .stat-row b{font-size:18px;display:block}
+  .stat-row span{font-size:12px;color:var(--sub)}
+  .list-btn{width:100%;background:var(--card);border:1px solid var(--brd);color:var(--txt);padding:14px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;cursor:pointer;font-weight:600;font-size:14px}
+  .chat-msg{background:var(--card2);padding:12px;border-radius:14px;font-size:13px;line-height:1.45;margin-bottom:10px}
 </style>
 </head>
 <body>
 <canvas id="snow"></canvas>
-<div class="app">
-  <div class="glass hdr">
-    <div class="brand"><span class="dot"></span>❄️ LootGor • Биржа голды</div>
+
+<div class="wrap">
+  <div class="hdr">
+    <div class="brand">❄ LootGor • Биржа голды</div>
     <div class="hdr-btns">
-      <button class="icon-btn" onclick="openModal('m-help')">❓</button>
-      <button class="icon-btn" onclick="openModal('m-notif')">🔔<span class="badge" id="notifCnt">1</span></button>
+      <div class="icon-btn" onclick="openModal('m-help')">❓</div>
+      <div class="icon-btn" onclick="openModal('m-notif')">🔔<span class="badge" id="notifBadge">2</span></div>
     </div>
   </div>
 
-    <!-- ГЛАВНАЯ -->
-  <div id="sec-home" class="tab-sec active">
-    <div class="glass card">
+  <!-- ГЛАВНАЯ -->
+  <div class="sec active" id="sec-home">
+    <div class="card">
       <div class="user-row">
-        <div><div style="font-weight:700;font-size:15px" id="uName">Игрок LootGor</div><div style="font-size:12px;color:var(--muted)" id="uNick">@username</div></div>
-        <div class="status-pill" id="onlinePill">🟢 В сети</div>
+        <div class="ava" id="uAva">L</div>
+        <div>
+          <div style="font-weight:700;font-size:15px" id="uName">Игрок LootGor</div>
+          <div style="font-size:12px;color:var(--sub)" id="uTag">@username • <span style="color:var(--green)">🟢 На линии</span></div>
+        </div>
       </div>
-      <div style="font-size:12px;color:var(--muted)">Доступный баланс</div>
-      <div class="bal-val" id="balText">0.00 ₽</div>
-      <div class="hold-pill" id="holdPill">🔒 В холде (24ч): 0.00 ₽</div>
-      <div id="timerText" style="font-size:11px;color:#fde68a;margin-top:5px"></div>
-      <div class="btn-row">
+      <div class="bal-label">Доступный баланс</div>
+      <div class="bal-val" id="uBal">0.00 ₽</div>
+      <div class="hold-pill">⏳ В холде (24ч): <span id="uHold">0.00 ₽</span></div>
+      <div class="grid2">
         <button class="btn btn-blue" onclick="openModal('m-dep')">+ Пополнить</button>
-        <button class="btn btn-glass" onclick="openModal('m-wd')">Вывести</button>
+        <button class="btn btn-dark" onclick="openModal('m-wd')">Вывести</button>
       </div>
     </div>
 
-    <div class="quick-grid">
-      <div class="glass q-card" onclick="openModal('m-role')">➕<b>Новая сделка</b><span>Купить или продать</span></div>
-      <div class="glass q-card" onclick="switchTab('deals')">📦<b>Мои сделки</b><span>Активные и архив</span></div>
+    <div class="grid2" style="margin-bottom:12px">
+      <div class="action-card" onclick="openModal('m-deal')">
+        <div style="font-size:20px">➕</div>
+        <h4>Новая сделка</h4>
+        <p>Эскроу-гарант 24/7</p>
+      </div>
+      <div class="action-card" onclick="switchTab('deals')">
+        <div style="font-size:20px">🛒</div>
+        <h4>Каталог лотов</h4>
+        <p>Выгодные предложения</p>
+      </div>
     </div>
 
-    <div class="glass card ref-box">
-      <div><b style="font-size:13px">👥 Реферальная программа</b><div style="font-size:11px;color:var(--muted);margin-top:2px">+2% с каждой покупки приглашённых друзей</div></div>
-      <button class="copy-btn" onclick="copyRef()">Копировать</button>
+    <div class="card">
+      <div style="font-weight:700;font-size:14px;margin-bottom:4px">🤝 Реферальная программа +2% с покупок друзей</div>
+      <div style="font-size:12px;color:var(--sub)">Делитесь ссылкой и получайте 2% на основной баланс с каждой сделки друга.</div>
+      <div class="ref-box">
+        <div class="ref-link" id="refLinkText">https://t.me/lootgor_bot?start=ref_0</div>
+        <button class="btn btn-blue" style="padding:7px 12px;font-size:12px" onclick="copyRef()">Копировать</button>
+      </div>
     </div>
 
-    <div class="glass menu-item" onclick="openModal('m-help')"><span>📘 Справка и контакты</span><span>›</span></div>
+    <div class="list-btn" onclick="openModal('m-help')">
+      <span>📘 Справка и контакты</span>
+      <span style="color:var(--sub)">›</span>
+    </div>
   </div>
 
   <!-- СДЕЛКИ -->
-  <div id="sec-deals" class="tab-sec">
-    <button class="btn btn-blue" style="width:100%;margin-bottom:12px" onclick="openModal('m-role')">+ Создать сделку</button>
-    <div class="pills">
-      <div class="pill active" onclick="filterDeals('active',this)">Мои сделки</div>
-      <div class="pill" onclick="filterDeals('done',this)">Завершённые</div>
+  <div class="sec" id="sec-deals">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-weight:700">Витрина и сделки</div>
+        <div style="font-size:12px;color:var(--sub)">Защита покупателя холдом 24 часа</div>
+      </div>
+      <button class="btn btn-blue" style="padding:8px 12px;font-size:12px" onclick="openModal('m-deal')">+ Создать</button>
     </div>
-    <div id="dealsBox"></div>
+    <div class="card" style="text-align:center;color:var(--sub);padding:26px 14px;font-size:13px">
+      Активных сделок пока нет.<br>Нажмите <b>«+ Создать»</b>, чтобы открыть сделку с продавцом.
+    </div>
   </div>
 
   <!-- ЧАТЫ -->
-  <div id="sec-chats" class="tab-sec">
-    <div class="pills">
-      <div class="pill active" id="cp-support" onclick="setRoom('support')">🛡 Поддержка</div>
-      <div class="pill" id="cp-rules" onclick="setRoom('rules')">📜 Правила</div>
-      <div class="pill" id="cp-p2p" onclick="setRoom('p2p')">👥 Игроки</div>
-    </div>
-    <div class="glass card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
-      <div><b style="font-size:14px" id="roomTitle">Поддержка LootGor</b><div style="font-size:11px;color:#6ee7b7" id="roomSub">🟢 Официальный помощник</div></div>
-      <button class="copy-btn" id="nickBtn" style="display:none" onclick="askNick()">@Ник</button>
-    </div>
-    <div class="glass chat-box" id="chatBox"></div>
-    <div class="tpl-row" id="tplRow" style="display:none">
-      <div class="tpl" onclick="fillMsg('📌 Скин выставлен на рынок')">📌 Скин выставлен</div>
-      <div class="tpl" onclick="fillMsg('🪙 Голда отправлена, проверяй')">🪙 Голда отправлена</div>
-      <div class="tpl" onclick="fillMsg('✅ Получил, подтверждаю сделку')">✅ Подтверждаю</div>
-    </div>
-    <div class="glass chat-bar" id="chatBar">
-      <input class="chat-inp" id="chatInp" placeholder="Напишите сообщение..." onkeydown="if(event.key==='Enter')sendMsg()">
-      <button class="send-btn" onclick="sendMsg()">➤</button>
+  <div class="sec" id="sec-chats">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div class="ava" style="width:38px;height:38px;font-size:16px">🛡</div>
+        <div>
+          <div style="font-weight:700;font-size:14px">Поддержка и Гарант LootGor</div>
+          <div style="font-size:12px;color:var(--green)">🟢 Официальный помощник онлайн</div>
+        </div>
+      </div>
+      <div class="chat-msg">
+        👋 Привет! Я официальный помощник <b>LootGor</b>.<br><br>
+        Подскажу по правилам холда (24 часа), комиссии 12.5%, пополнению через Telegram Stars и CrystalPay или позову арбитра по сделке.
+      </div>
+      <button class="btn btn-blue" style="width:100%" onclick="openSupport()">Написать в поддержку</button>
     </div>
   </div>
 
   <!-- ПРОФИЛЬ -->
-  <div id="sec-prof" class="tab-sec">
-    <div class="glass card">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><b style="font-size:16px" id="pName">Игрок LootGor</b><div style="font-size:12px;color:var(--muted)" id="pNick">@username</div></div>
-        <div class="status-pill" id="pStatus">🟢 В сети</div>
+  <div class="sec" id="sec-prof">
+    <div class="card">
+      <div class="user-row">
+        <div class="ava" id="pAva">L</div>
+        <div>
+          <div style="font-weight:700;font-size:15px" id="pName">Игрок LootGor</div>
+          <div style="font-size:12px;color:var(--sub)" id="pTag">@username • <span style="color:var(--green)">🟢 На линии</span></div>
+        </div>
       </div>
-      <div class="stat-grid">
-        <div class="glass stat"><b id="stDeals">0</b><span>Сделок</span></div>
-        <div class="glass stat"><b>12.5%</b><span>Комиссия</span></div>
-        <div class="glass stat"><b>5.0 ★</b><span>Рейтинг</span></div>
+      <div class="stat-row">
+        <div><b id="pDeals">0</b><span>Сделок</span></div>
+        <div><b>5.0 ★</b><span>Рейтинг</span></div>
       </div>
     </div>
-    <div class="glass menu-item" onclick="switchTab('home')"><span>💳 Кошелёк</span><span>›</span></div>
-    <div class="glass menu-item" onclick="openModal('m-help')"><span>📘 Справка и правила площадки</span><span>›</span></div>
-    <div class="glass menu-item" onclick="switchTab('chats');setRoom('support')"><span>💬 Чат с поддержкой</span><span>›</span></div>
+
+    <div class="list-btn" onclick="openModal('m-dep')"><span>💳 Кошелёк</span><span style="color:var(--sub)">›</span></div>
+    <div class="list-btn" onclick="openModal('m-help')"><span>📘 Справка и правила площадки</span><span style="color:var(--sub)">›</span></div>
+    <div class="list-btn" onclick="switchTab('chats')"><span>💬 Чат с поддержкой</span><span style="color:var(--sub)">›</span></div>
   </div>
 </div>
 
-<!-- НИЖНЯЯ НАВИГАЦИЯ С ЦЕНТРАЛЬНЫМ ПЛЮСОМ -->
+<!-- НИЖНЯЯ НАВИГАЦИЯ -->
 <div class="nav">
-  <div class="nav-btn active" id="nb-home" onclick="switchTab('home')"><span>🏠</span>Главная</div>
-  <div class="nav-btn" id="nb-deals" onclick="switchTab('deals')"><span>📦</span>Сделки</div>
-  <div class="plus-btn" onclick="openModal('m-role')">+</div>
-  <div class="nav-btn" id="nb-chats" onclick="switchTab('chats')"><span>💬</span>Чаты</div>
-  <div class="nav-btn" id="nb-prof" onclick="switchTab('prof')"><span>👤</span>Профиль</div>
+  <div class="nav-item active" id="nav-home" onclick="switchTab('home')"><span>🏠</span><span>Главная</span></div>
+  <div class="nav-item" id="nav-deals" onclick="switchTab('deals')"><span>🤝</span><span>Сделки</span></div>
+  <div class="nav-item" id="nav-chats" onclick="switchTab('chats')"><span>💬</span><span>Чаты</span></div>
+  <div class="nav-item" id="nav-prof" onclick="switchTab('prof')"><span>👤</span><span>Профиль</span></div>
 </div>
 
-<!-- МОДАЛЬНЫЕ ОКНА -->
-<div class="modal-bg" id="m-role" onclick="if(event.target===this)closeModals()">
-  <div class="modal">
-    <div class="modal-hdr"><span>Создать сделку</span><span style="cursor:pointer" onclick="closeModals()">✕</span></div>
-    <div class="btn-row">
-      <button class="btn btn-blue" onclick="openDealForm('buy')">🛒 Я покупаю</button>
-      <button class="btn btn-glass" onclick="openDealForm('sell')">🪙 Я продаю</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="m-deal" onclick="if(event.target===this)closeModals()">
-  <div class="modal">
-    <div class="modal-hdr"><span id="dfTitle">Новая сделка (Голда)</span><span style="cursor:pointer" onclick="closeModals()">✕</span></div>
-    <input class="inp" id="dfPartner" placeholder="@username продавца">
-    <input class="inp" id="dfGold" type="number" placeholder="Количество голды (G)" oninput="recalcDeal()">
-    <input class="inp" id="dfPrice" type="number" placeholder="Сумма сделки в рублях (₽)" oninput="recalcDeal()">
-    <div class="calc-box" id="dfCalc">Введите количество голды и сумму для расчёта.</div>
-    <button class="btn btn-blue" style="width:100%" onclick="submitDeal()">Открыть сделку через гаранта</button>
-  </div>
-</div>
-
+<!-- МОДАЛКА: ПОПОЛНЕНИЕ -->
 <div class="modal-bg" id="m-dep" onclick="if(event.target===this)closeModals()">
   <div class="modal">
     <div class="modal-hdr"><span>💳 Пополнение баланса</span><span style="cursor:pointer" onclick="closeModals()">✕</span></div>
     <select class="inp" id="depMethod" onchange="recalcDep()">
-      <option value="stars">⭐ Telegram Stars (1 ⭐️ = 1.66 ₽)</option>
-      <option value="cp">💎 CrystalPay (Крипта / CryptoBot)</option>
+      <option value="stars">⭐ Telegram Stars</option>
+      <option value="cp">💎 CrystalPay (Крипта / СБП)</option>
     </select>
     <input class="inp" id="depAmt" type="number" placeholder="Сумма пополнения от 10 ₽" oninput="recalcDep()">
-    <div class="calc-box" id="depCalc">Минимум к пополнению: 10 ₽. Курс Stars: 1 ⭐️ = 1.66 ₽.</div>
-    <button class="btn btn-blue" style="width:100%" onclick="submitDep()">Перейти к оплате</button>
+    <div class="calc-box" id="depCalc">Минимум к пополнению: 10 ₽.</div>
+    <button class="btn btn-blue" id="depSubmitBtn" style="width:100%" onclick="submitDep()">Перейти к оплате</button>
   </div>
 </div>
 
+<!-- МОДАЛКА: ВЫВОД -->
 <div class="modal-bg" id="m-wd" onclick="if(event.target===this)closeModals()">
   <div class="modal">
-    <div class="modal-hdr"><span>💸 Вывод средств (комиссия 5%)</span><span style="cursor:pointer" onclick="closeModals()">✕</span></div>
-    <select class="inp" id="wdMethod"><option value="sbp">💳 Карта РФ / СБП</option><option value="usdt">💎 Криптовалюта USDT / TON</option><option value="stars">⭐ Telegram Stars</option></select>
-    <input class="inp" id="wdAmt" type="number" placeholder="Сумма от 200 ₽" oninput="recalcWd()">
-    <input class="inp" id="wdDet" placeholder="Реквизиты (телефон + банк, кошелёк или @ник)">
-    <div class="calc-box" id="wdCalc">Минимум к выводу: 200 ₽. Комиссия сервиса: 5%.</div>
-    <button class="btn btn-blue" style="width:100%" onclick="submitWd()">Создать заявку на вывод</button>
+    <div class="modal-hdr"><span>💸 Вывод средств</span><span style="cursor:pointer" onclick="closeModals()">✕</span></div>
+    <div class="calc-box">Минимальный вывод — <b>200 ₽</b>. Комиссия на вывод составляет <b>5%</b>.</div>
+    <select class="inp" id="wdMethod">
+      <option value="SBP">💳 СБП (по номеру телефона)</option>
+      <option value="USDT">💎 USDT (TRC20 / TON)</option>
+      <option value="Stars">⭐ Telegram Stars</option>
+    </select>
+    <input class="inp" id="wdAmt" type="number" value="200" placeholder="Сумма списания от 200 ₽" oninput="recalcWd()">
+    <div class="calc-box" id="wdCalc">Комиссия 5%: <b>10.00 ₽</b> • К получению: <b>190.00 ₽</b></div>
+    <input class="inp" id="wdDet" type="text" placeholder="Реквизиты (телефон + банк / кошелёк / @username)">
+    <button class="btn btn-blue" style="width:100%" onclick="submitWd()">Заказать выплату</button>
   </div>
 </div>
 
+<!-- МОДАЛКА: НОВАЯ СДЕЛКА -->
+<div class="modal-bg" id="m-deal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="modal-hdr"><span>➕ Новая сделка (Голда)</span><span style="cursor:pointer" onclick="closeModals()">✕</span></div>
+    <input class="inp" id="dealSeller" type="text" placeholder="@username продавца в Telegram">
+    <input class="inp" id="dealGold" type="number" placeholder="Количество голды (G)" oninput="recalcDeal()">
+    <input class="inp" id="dealAmt" type="number" placeholder="Сумма сделки (₽)" oninput="recalcDeal()">
+    <div class="calc-box" id="dealCalc">
+      📌 Выставить скин в игре (с учётом 20% ком. игры): <b>0.00 G</b><br>
+      💰 Комиссия площадки (12.5%): <b>0.00 ₽</b><br>
+      ⏳ К зачислению продавцу в холд (24ч): <b>0.00 ₽</b>
+    </div>
+    <button class="btn btn-green" style="width:100%" onclick="submitDeal()">Открыть сделку через гаранта</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА: СПРАВКА -->
 <div class="modal-bg" id="m-help" onclick="if(event.target===this)closeModals()">
   <div class="modal">
-    <div class="modal-hdr"><span>📘 Справка и правила площадки</span><span style="cursor:pointer" onclick="closeModals()">✕</span></div>
-    <div class="calc-box">
-      <b>С чего начать:</b><br>1. Пополните баланс через CrystalPay.<br>2. Нажмите «+» внизу, выберите роль и укажите @username партнёра.<br>3. Выставите/выкупите скин с записью экрана.<br><br>
-      <b>Правила LootGor:</b><br>• Комиссия площадки — <b>12.5%</b>, выручка продавца замораживается в холд на <b>24 часа</b>.<br>• Запрещена продажа краденых аккаунтов, читов и «грязной» голды.<br>• Вывод средств от <b>200 ₽</b> (комиссия 5%).
+    <div class="modal-hdr"><span>📘 Справка и контакты</span><span style="cursor:pointer" onclick="closeModals()">✕</span></div>
+    <div class="calc-box" style="color:var(--txt)">
+      <b>🚀 С чего начать:</b><br>
+      1. Пополните баланс через Telegram Stars или CrystalPay (от 10 ₽).<br>
+      2. Создайте сделку по @username продавца.<br>
+      3. Запишите видео покупки скина в игре и подтвердите получение.<br><br>
+      <b>⏳ Правила холда и комиссий:</b><br>
+      • Комиссия площадки — <b>12.5%</b> со сделки.<br>
+      • Выручка продавца замораживается в <b>холд на 24 часа</b>.<br>
+      • Реферальный бонус — <b>2%</b> с покупок друзей.<br>
+      • Вывод от <b>200 ₽</b> (Stars / USDT / СБП, комиссия 5%).
     </div>
-    <button class="btn btn-blue" style="width:100%" onclick="closeModals();switchTab('chats');setRoom('support')">💬 Написать в поддержку</button>
+    <button class="btn btn-blue" style="width:100%" onclick="openSupport()">💬 Поддержка</button>
   </div>
 </div>
 
+<!-- МОДАЛКА: УВЕДОМЛЕНИЯ -->
 <div class="modal-bg" id="m-notif" onclick="if(event.target===this)closeModals()">
   <div class="modal">
     <div class="modal-hdr"><span>🔔 Уведомления</span><span style="cursor:pointer" onclick="closeModals()">✕</span></div>
-    <div class="calc-box" id="notifList">❄️ Добро пожаловать на биржу LootGor! Все сделки защищены 24-часовым холдом.</div>
-    <button class="btn btn-glass" style="width:100%" onclick="document.getElementById('notifCnt').style.display='none';closeModals()">Отметить прочитанными</button>
+    <div class="chat-msg">🛡 <b>Добро пожаловать в LootGor!</b> Все сделки защищены эскроу-гарантом и 24-часовым холдом.</div>
+    <div class="chat-msg">🤝 <b>Реферальная программа активна:</b> приглашайте друзей и получайте 2% с их покупок.</div>
+    <button class="btn btn-dark" style="width:100%" onclick="document.getElementById('notifBadge').style.display='none';closeModals()">Отметить прочитанными</button>
   </div>
 </div>
 
 <script>
+const API_URL = "https://hsgiq-77-90-21-24.run.pinggy-free.link";
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-if(tg){ tg.ready(); tg.expand(); }
+if (tg) { tg.ready(); tg.expand(); }
 
-const params = new URLSearchParams(location.search);
-let state = {
-  bal: parseFloat(params.get('bal') || '0'),
-  hold: parseFloat(params.get('hold') || '0'),
-  unlock: parseInt(params.get('unlock') || '0'),
-  dealsCount: parseInt(params.get('deals') || '0'),
-  role: 'buy',
-  room: 'support',
-  partner: '',
-  dealsFilter: 'active',
-  deals: JSON.parse(localStorage.getItem('lg_deals') || '[]'),
-  chats: JSON.parse(localStorage.getItem('lg_chats') || '{"support":[{"from":"bot","text":"👋 Привет! Я помощник <b>LootGor</b>. Задайте вопрос по холду 24ч, выводу или спорам."}],"rules":[{"from":"bot","text":"📜 <b>Правила площадки:</b><br>1. Сделки только через гаранта.<br>2. Холд выручки продавца — <b>24 часа</b>.<br>3. Комиссия площадки — <b>12.5%</b>.<br>4. Запрещены читы, краденые аккаунты и «грязная» голда."}],"p2p":[{"from":"bot","text":"👥 Нажмите <b>«@Ник»</b> сверху, чтобы выбрать собеседника и отправить сообщение через бота."}]}')
-};
+const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user
+  ? tg.initDataUnsafe.user
+  : { id: 0, first_name: "Игрок LootGor", username: "username" };
 
-const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : {id:0, first_name:'Игрок LootGor', username:'player'};
-document.getElementById('uName').innerText = document.getElementById('pName').innerText = u.first_name || 'Игрок';
-document.getElementById('uNick').innerText = document.getElementById('pNick').innerText = u.username ? '@'+u.username : 'ID: '+u.id;
-document.getElementById('balText').innerText = state.bal.toFixed(2) + ' ₽';
-document.getElementById('holdPill').innerText = `🔒 В холде (24ч): ${state.hold.toFixed(2)} ₽`;
-document.getElementById('stDeals').innerText = state.dealsCount;
+function applyUserUI() {
+  const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Игрок LootGor";
+  const tag = u.username ? "@" + u.username : "ID: " + u.id;
+  const letter = (fullName[0] || "L").toUpperCase();
 
-function setOnline(isOn){
-  ['onlinePill','pStatus'].forEach(id=>{
-    const el=document.getElementById(id);
-    el.innerText = isOn ? '🟢 В сети' : '🔴 Отошёл';
-    el.className = isOn ? 'status-pill' : 'status-pill away';
-  });
+  document.getElementById("uAva").innerText = letter;
+  document.getElementById("pAva").innerText = letter;
+  document.getElementById("uName").innerText = fullName;
+  document.getElementById("pName").innerText = fullName;
+  document.getElementById("uTag").innerHTML = `${tag} • <span style="color:var(--green)">🟢 На линии</span>`;
+  document.getElementById("pTag").innerHTML = `${tag} • <span style="color:var(--green)">🟢 На линии</span>`;
+  document.getElementById("refLinkText").innerText = `https://t.me/lootgor_bot?start=ref_${u.id}`;
 }
-document.addEventListener('visibilitychange', ()=>setOnline(!document.hidden));
-if(tg){ tg.onEvent('activated', ()=>setOnline(true)); tg.onEvent('deactivated', ()=>setOnline(false)); }
+applyUserUI();
 
-setInterval(()=>{
-  if(!state.unlock) return;
-  const left = state.unlock - Math.floor(Date.now()/1000);
-  document.getElementById('timerText').innerText = left > 0 ? `⏳ Разморозка через: ${Math.floor(left/3600)}ч ${Math.floor((left%3600)/60)}м ${left%60}с` : '✅ Холд готов к зачислению';
-}, 1000);
+async function syncBalance() {
+  if (!u.id || !API_URL) return;
+  try {
+    const res = await fetch(`${API_URL}/api/user?user_id=${u.id}&username=${encodeURIComponent(u.username || "")}`);
+    const data = await res.json();
+    if (data.ok) {
+      document.getElementById("uBal").innerText = Number(data.balance).toFixed(2) + " ₽";
+      document.getElementById("uHold").innerText = Number(data.hold_balance).toFixed(2) + " ₽";
+      document.getElementById("pDeals").innerText = data.deals_count || 0;
+    }
+  } catch (e) {}
+}
+syncBalance();
 
-function switchTab(t){
-  document.querySelectorAll('.tab-sec').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('sec-'+t).classList.add('active');
-  const nb=document.getElementById('nb-'+t); if(nb) nb.classList.add('active');
-  if(t==='deals') renderDeals();
-  if(t==='chats') renderChat();
+function switchTab(t) {
+  document.querySelectorAll(".sec").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+  document.getElementById("sec-" + t).classList.add("active");
+  document.getElementById("nav-" + t).classList.add("active");
 }
-function openModal(id){ document.getElementById(id).classList.add('open'); }
-function closeModals(){ document.querySelectorAll('.modal-bg').forEach(m=>m.classList.remove('open')); }
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModals() { document.querySelectorAll(".modal-bg").forEach(el => el.classList.remove("open")); }
 
-function openDealForm(role){
-  state.role = role; closeModals();
-  document.getElementById('dfTitle').innerText = role==='buy' ? '🛒 Покупка голды' : '🪙 Продажа голды';
-  document.getElementById('dfPartner').placeholder = role==='buy' ? '@username продавца' : '@username покупателя';
-  openModal('m-deal');
-}
-function recalcDeal(){
-  const g = parseFloat(document.getElementById('dfGold').value)||0;
-  const p = parseFloat(document.getElementById('dfPrice').value)||0;
-  const skin = (g/0.8).toFixed(2);
-  const net = (p*0.875).toFixed(2);
-  document.getElementById('dfCalc').innerHTML = `📌 Выставить скин на рынок (с учётом 20% игры): <b>${skin} G</b><br>💰 Выплата продавцу (минус 12.5% площадки): <b>${net} ₽</b> (холд 24ч)`;
-}
-function sendToBot(obj){
-  if(tg && tg.sendData){ tg.sendData(JSON.stringify(obj)); }
-  else { alert('Откройте Mini App через нижнюю кнопку меню (⊞) в @lootgor_bot для отправки данных.'); }
-}
-function submitDeal(){
-  const partner = document.getElementById('dfPartner').value.trim();
-  const gold = parseFloat(document.getElementById('dfGold').value)||0;
-  const price = parseFloat(document.getElementById('dfPrice').value)||0;
-  if(!partner || gold<=0 || price<=0) return alert('Заполните все поля');
-  state.deals.unshift({partner, gold, price, role:state.role, status:'active'});
-  localStorage.setItem('lg_deals', JSON.stringify(state.deals));
-  closeModals();
-  sendToBot({action: state.role==='buy'?'buy':'sell_offer', seller: partner, buyer: partner, gold, price});
-}
-function filterDeals(f, el){
-  state.dealsFilter = f;
-  document.querySelectorAll('#sec-deals .pill').forEach(p=>p.classList.remove('active'));
-  el.classList.add('active'); renderDeals();
-}
-function renderDeals(){
-  const list = state.deals.filter(d=>d.status===state.dealsFilter);
-  const box = document.getElementById('dealsBox');
-  if(!list.length){ box.innerHTML = '<div class="glass card" style="color:var(--muted);text-align:center">Сделок в этом разделе пока нет.</div>'; return; }
-  box.innerHTML = list.map(d=>`<div class="glass deal-card"><div class="deal-top"><b>${d.gold} G • ${d.partner}</b><span class="price-tag">${d.price} ₽</span></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="font-size:11px;color:var(--muted)">${d.role==='buy'?'Покупка':'Продажа'}</span><button class="copy-btn" onclick="chatWith('${d.partner}')">💬 Чат</button></div></div>`).join('');
-}
-function chatWith(nick){ state.partner = nick.replace('@',''); switchTab('chats'); setRoom('p2p'); }
-
-function setRoom(r){
-  state.room = r;
-  document.querySelectorAll('[id^="cp-"]').forEach(p=>p.classList.remove('active'));
-  document.getElementById('cp-'+r).classList.add('active');
-  document.getElementById('nickBtn').style.display = r==='p2p' ? 'inline-block' : 'none';
-  document.getElementById('tplRow').style.display = r==='p2p' ? 'flex' : 'none';
-  document.getElementById('chatBar').style.display = r==='rules' ? 'none' : 'flex';
-  document.getElementById('roomTitle').innerText = r==='support' ? 'Поддержка LootGor' : r==='rules' ? 'Правила площадки' : (state.partner ? 'Чат с @'+state.partner : 'Чат между игроками');
-  document.getElementById('roomSub').innerText = r==='support' ? '🟢 Официальный помощник' : r==='rules' ? 'Регламент LootGor' : 'Пересылка через @lootgor_bot';
-  renderChat();
-}
-function askNick(){ const n = prompt('Введите @username игрока:', state.partner); if(n){ state.partner = n.trim().replace('@',''); setRoom('p2p'); } }
-function fillMsg(t){ document.getElementById('chatInp').value = t; }
-function renderChat(){
-  const box = document.getElementById('chatBox');
-  box.innerHTML = (state.chats[state.room]||[]).map(m=>`<div class="msg ${m.from}">${m.text}</div>`).join('');
-  box.scrollTop = box.scrollHeight;
-}
-function sendMsg(){
-  const inp = document.getElementById('chatInp'); const raw = inp.value.trim(); if(!raw) return;
-  const safe = raw.replace(/</g,'&lt;');
-  if(state.room==='p2p'){
-    if(!state.partner){ askNick(); if(!state.partner) return; }
-    state.chats.p2p.push({from:'user', text:`<b>Для @${state.partner}:</b> ${safe}`});
-    localStorage.setItem('lg_chats', JSON.stringify(state.chats)); inp.value=''; renderChat();
-    sendToBot({action:'p2p_msg', to:state.partner, text:raw}); return;
-  }
-  state.chats.support.push({from:'user', text:safe}); inp.value=''; renderChat();
-  setTimeout(()=>{
-    const rep = raw.toLowerCase().includes('холд') ? '⏳ Выручка продавца размораживается ровно через <b>24 часа</b> после подтверждения сделки.' : '🛡 Сообщение принято! Для решения спора используйте кнопку в чате бота.';
-    state.chats.support.push({from:'bot', text:rep});
-    localStorage.setItem('lg_chats', JSON.stringify(state.chats)); renderChat();
-  }, 400);
-}
-
-function recalcDep(){
-  const a = parseFloat(document.getElementById('depAmt').value)||0;
-  const m = document.getElementById('depMethod').value;
-  if(m==='stars'){
+function recalcDep() {
+  const a = parseFloat(document.getElementById("depAmt").value) || 0;
+  const m = document.getElementById("depMethod").value;
+  if (m === "stars") {
     const stars = Math.max(1, Math.ceil(a / 1.66));
-    document.getElementById('depCalc').innerHTML = a >= 10 ? `⭐ К оплате в Telegram Stars: <b>${stars} ⭐️</b> (по курсу 1.66 ₽)` : 'Минимум к пополнению: 10 ₽. Курс Stars: 1 ⭐️ = 1.66 ₽.';
+    document.getElementById("depCalc").innerHTML = a >= 10
+      ? `⭐ К оплате в Telegram Stars: <b>${stars} ⭐️</b>`
+      : "Минимум к пополнению: 10 ₽.";
   } else {
-    document.getElementById('depCalc').innerHTML = a >= 10 ? `💎 К оплате через CrystalPay: <b>${a.toFixed(2)} ₽</b>` : 'Минимум к пополнению: 10 ₽.';
+    document.getElementById("depCalc").innerHTML = a >= 10
+      ? `💎 К оплате через CrystalPay: <b>${a.toFixed(2)} ₽</b>`
+      : "Минимум к пополнению: 10 ₽.";
   }
 }
-function submitDep(){
-  const a = parseFloat(document.getElementById('depAmt').value)||0;
-  const m = document.getElementById('depMethod').value;
-  if(a<10) return alert('Минимум 10 ₽');
-  closeModals(); sendToBot({action:'deposit', method:m, amount:a});
-}
-function recalcWd(){
-  const a = parseFloat(document.getElementById('wdAmt').value)||0;
-  document.getElementById('wdCalc').innerText = `К выплате (минус 5%): ${(a*0.95).toFixed(2)} ₽`;
-}
-function submitWd(){
-  const a = parseFloat(document.getElementById('wdAmt').value)||0;
-  const d = document.getElementById('wdDet').value.trim();
-  const m = document.getElementById('wdMethod').value;
-  if(a<200 || !d) return alert('Укажите сумму от 200 ₽ и реквизиты');
-  closeModals(); sendToBot({action:'withdraw', method:m, amount:a, details:d});
-}
-function copyRef(){
-  const link = 'https://t.me_' + u.id;
-  navigator.clipboard.writeText(link); alert('Реферальная ссылка скопирована: ' + link);
+
+async function submitDep() {
+  const a = parseFloat(document.getElementById("depAmt").value) || 0;
+  const m = document.getElementById("depMethod").value;
+  if (a < 10) return alert("Минимум 10 ₽");
+
+  const btn = document.getElementById("depSubmitBtn");
+  btn.disabled = true;
+  btn.innerText = "Создаём счёт...";
+
+  try {
+    const res = await fetch(`${API_URL}/api/invoice`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: u.id, username: u.username || "", amount: a, method: m })
+    });
+    const data = await res.json();
+    btn.disabled = false;
+    btn.innerText = "Перейти к оплате";
+
+    if (data.ok && data.url) {
+      closeModals();
+      if (data.method === "stars" && tg && tg.openInvoice) {
+        tg.openInvoice(data.url, function(status) {
+          if (status === "paid") {
+            syncBalance();
+            alert("Оплата прошла успешно! Баланс обновлён.");
+          }
+        });
+      } else if (tg && tg.openLink) {
+        tg.openLink(data.url);
+      } else {
+        window.open(data.url, "_blank");
+      }
+      return;
+    } else if (data.error) {
+      alert(data.error);
+      return;
+    }
+  } catch (e) {
+    btn.disabled = false;
+    btn.innerText = "Перейти к оплате";
+  }
+
+  // Резервный способ через нижнюю кнопку клавиатуры
+  closeModals();
+  if (tg && tg.sendData) {
+    tg.sendData(JSON.stringify({ action: "deposit", method: m, amount: a }));
+  }
 }
 
-const cvs=document.getElementById('snow'),ctx=cvs.getContext('2d');
-let W,H,flakes=[];
-function resize(){W=cvs.width=innerWidth;H=cvs.height=innerHeight;}
-addEventListener('resize',resize);resize();
-for(let i=0;i<55;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.5+1,s:Math.random()*0.7+0.3});
-(function draw(){
-  ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(255,255,255,0.65)';ctx.beginPath();
-  flakes.forEach(f=>{ctx.moveTo(f.x,f.y);ctx.arc(f.x,f.y,f.r,0,Math.PI*2);f.y+=f.s;f.x+=Math.sin(f.y*0.015)*0.4;if(f.y>H){f.y=-5;f.x=Math.random()*W;}});
-  ctx.fill();requestAnimationFrame(draw);
+function recalcWd() {
+  const a = parseFloat(document.getElementById("wdAmt").value) || 0;
+  const fee = a * 0.05;
+  const net = a * 0.95;
+  document.getElementById("wdCalc").innerHTML = `Комиссия 5%: <b>${fee.toFixed(2)} ₽</b> • К получению: <b>${net.toFixed(2)} ₽</b>`;
+}
+
+async function submitWd() {
+  const a = parseFloat(document.getElementById("wdAmt").value) || 0;
+  const d = document.getElementById("wdDet").value.trim();
+  const m = document.getElementById("wdMethod").value;
+  if (a < 200 || !d) return alert("Укажите сумму от 200 ₽ и реквизиты");
+
+  try {
+    const res = await fetch(`${API_URL}/api/action`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "withdraw", user_id: u.id, username: u.username || "", method: m, amount: a, details: d })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      closeModals();
+      syncBalance();
+      alert(data.message);
+    } else {
+      alert(data.error || "Ошибка создания заявки");
+    }
+  } catch (e) {
+    alert("Нет связи с сервером бота. Проверьте, запущены ли bot2-v5.py и туннель.");
+  }
+}
+
+function recalcDeal() {
+  const g = parseFloat(document.getElementById("dealGold").value) || 0;
+  const a = parseFloat(document.getElementById("dealAmt").value) || 0;
+  const skinPrice = g / 0.8;
+  const comm = a * 0.125;
+  const sellerNet = a - comm;
+  document.getElementById("dealCalc").innerHTML =
+    `📌 Выставить скин в игре (с учётом 20% ком. игры): <b>${skinPrice.toFixed(2)} G</b><br>` +
+    `💰 Комиссия площадки (12.5%): <b>${comm.toFixed(2)} ₽</b><br>` +
+    `⏳ К зачислению продавцу в холд (24ч): <b>${sellerNet.toFixed(2)} ₽</b>`;
+}
+
+async function submitDeal() {
+  const seller = document.getElementById("dealSeller").value.trim();
+  const gold = parseFloat(document.getElementById("dealGold").value) || 0;
+  const amount = parseFloat(document.getElementById("dealAmt").value) || 0;
+  if (!seller || gold <= 0 || amount <= 0) return alert("Заполните все поля сделки");
+
+  try {
+    const res = await fetch(`${API_URL}/api/action`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "create_deal", user_id: u.id, username: u.username || "", seller, gold, amount })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      closeModals();
+      syncBalance();
+      alert(data.message);
+    } else {
+      alert(data.error || "Ошибка открытия сделки");
+    }
+  } catch (e) {
+    alert("Нет связи с сервером бота.");
+  }
+}
+
+function copyRef() {
+  const link = `https://t.me/lootgor_bot?start=ref_${u.id}`;
+  navigator.clipboard.writeText(link);
+  alert("Реферальная ссылка скопирована: " + link);
+}
+
+function openSupport() {
+  if (tg && tg.openTelegramLink) tg.openTelegramLink("https://t.me/lootgor_bot");
+  else window.open("https://t.me/lootgor_bot", "_blank");
+}
+
+const cvs = document.getElementById("snow"), ctx = cvs.getContext("2d");
+let W, H, flakes = [];
+function resize() { W = cvs.width = innerWidth; H = cvs.height = innerHeight; }
+addEventListener("resize", resize); resize();
+for (let i = 0; i < 55; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.5 + 1, s: Math.random() * 0.7 + 0.3 });
+(function draw() {
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = "rgba(255,255,255,0.65)"; ctx.beginPath();
+  flakes.forEach(f => {
+    ctx.moveTo(f.x, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    f.y += f.s; f.x += Math.sin(f.y * 0.015) * 0.4;
+    if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+  });
+  ctx.fill(); requestAnimationFrame(draw);
 })();
 </script>
 </body>
