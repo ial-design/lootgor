@@ -192,8 +192,13 @@ body{min-height:100vh;background:radial-gradient(circle at 50% -10%,#1d4ed8 0%,v
 
 <div class="modal-bg" id="m-dep" onclick="if(event.target===this)closeModals()">
   <div class="modal">
-    <div class="modal-hdr"><span>💳 Пополнение (CrystalPay)</span><span style="cursor:pointer" onclick="closeModals()">✕</span></div>
-    <input class="inp" id="depAmt" type="number" placeholder="Сумма пополнения от 50 ₽">
+    <div class="modal-hdr"><span>💳 Пополнение баланса</span><span style="cursor:pointer" onclick="closeModals()">✕</span></div>
+    <select class="inp" id="depMethod" onchange="recalcDep()">
+      <option value="stars">⭐ Telegram Stars (1 ⭐️ = 1.66 ₽)</option>
+      <option value="cp">💎 CrystalPay (Крипта / CryptoBot)</option>
+    </select>
+    <input class="inp" id="depAmt" type="number" placeholder="Сумма пополнения от 10 ₽" oninput="recalcDep()">
+    <div class="calc-box" id="depCalc">Минимум к пополнению: 10 ₽. Курс Stars: 1 ⭐️ = 1.66 ₽.</div>
     <button class="btn btn-blue" style="width:100%" onclick="submitDep()">Перейти к оплате</button>
   </div>
 </div>
@@ -355,10 +360,21 @@ function sendMsg(){
   }, 400);
 }
 
+function recalcDep(){
+  const a = parseFloat(document.getElementById('depAmt').value)||0;
+  const m = document.getElementById('depMethod').value;
+  if(m==='stars'){
+    const stars = Math.max(1, Math.ceil(a / 1.66));
+    document.getElementById('depCalc').innerHTML = a >= 10 ? `⭐ К оплате в Telegram Stars: <b>${stars} ⭐️</b> (по курсу 1.66 ₽)` : 'Минимум к пополнению: 10 ₽. Курс Stars: 1 ⭐️ = 1.66 ₽.';
+  } else {
+    document.getElementById('depCalc').innerHTML = a >= 10 ? `💎 К оплате через CrystalPay: <b>${a.toFixed(2)} ₽</b>` : 'Минимум к пополнению: 10 ₽.';
+  }
+}
 function submitDep(){
   const a = parseFloat(document.getElementById('depAmt').value)||0;
-  if(a<50) return alert('Минимум 50 ₽');
-  closeModals(); sendToBot({action:'deposit', amount:a});
+  const m = document.getElementById('depMethod').value;
+  if(a<10) return alert('Минимум 10 ₽');
+  closeModals(); sendToBot({action:'deposit', method:m, amount:a});
 }
 function recalcWd(){
   const a = parseFloat(document.getElementById('wdAmt').value)||0;
